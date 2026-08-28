@@ -28,11 +28,9 @@ const healthCheck = async (req, res, next) => {
 const getSearchOptions = async (req, res, next) => {
   const session = driver.session();
   try {
-    const [cveResult, svcResult, pkgResult] = await Promise.all([
-      session.executeRead(tx => tx.run('MATCH (v:Vulnerability) RETURN v.cveId AS id ORDER BY id')),
-      session.executeRead(tx => tx.run('MATCH (s:Service) RETURN s.name AS id ORDER BY id')),
-      session.executeRead(tx => tx.run('MATCH (p:Package) RETURN p.name AS id ORDER BY id')),
-    ]);
+    const cveResult = await session.executeRead(tx => tx.run('MATCH (v:Vulnerability) RETURN v.cveId AS id ORDER BY id'));
+    const svcResult = await session.executeRead(tx => tx.run('MATCH (s:Service) RETURN s.name AS id ORDER BY id'));
+    const pkgResult = await session.executeRead(tx => tx.run('MATCH (p:Package) RETURN p.name AS id ORDER BY id'));
 
     res.json({
       vulnerabilities: cveResult.records.map(r => r.get('id')),
