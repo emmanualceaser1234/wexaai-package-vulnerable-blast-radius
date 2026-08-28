@@ -16,16 +16,8 @@ const app = express();
 // Sets X-Content-Type-Options, X-Frame-Options, Strict-Transport-Security, etc.
 app.use(helmet());
 
-// ── CORS ──────────────────────────────────────────────────────────────────────
-const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:8080').split(',');
-app.use(cors({
-  origin: (origin, callback) => {
-    // Allow requests with no origin (server-to-server, curl, Postman)
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    callback(new Error(`CORS: Origin "${origin}" is not allowed.`));
-  },
-  methods: ['GET'],
-}));
+// Allow all origins for the public demo
+app.use(cors());
 
 // ── Rate Limiting ─────────────────────────────────────────────────────────────
 // 200 requests per 15 minutes per IP — blocks brute force and API scraping
